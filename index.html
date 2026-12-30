@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵梦岛文件八方鬼縛陣X · LMDX v2 本地加密</title>
+    <script src="引用的文件/jszip.min.js"></script>
+    <style>
+        :root {
+            --bg: #070b18;
+            --panel: rgba(255, 255, 255, 0.045);
+            --panel-strong: rgba(255, 255, 255, 0.07);
+            --border: rgba(255, 255, 255, 0.09);
+            --text: #e8ecf8;
+            --muted: #8f9bb3;
+            --accent: #67e8f9;
+            --accent-2: #a78bfa;
+            --danger: #fb7185;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --radius-lg: 22px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --font: "Inter", "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            color-scheme: dark;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: var(--font);
+            line-height: 1.55;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            background:
+                radial-gradient(1200px 800px at 12% -10%, rgba(34, 211, 238, 0.16), transparent 60%),
+                radial-gradient(1000px 700px at 108% 8%, rgba(167, 139, 250, 0.18), transparent 60%),
+                radial-gradient(900px 700px at 50% 120%, rgba(59, 130, 246, 0.14), transparent 55%),
+                var(--bg);
+            background-attachment: fixed;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .ico {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        :focus-visible {
+            outline: 2px solid rgba(103, 232, 249, 0.85);
+            outline-offset: 2px;
+        }
+
+        .wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 34px 20px 52px;
+        }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .brand-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            color: #04101f;
+            background: linear-gradient(135deg, #67e8f9, #818cf8 55%, #c084fc);
+            box-shadow: 0 16px 36px -14px rgba(129, 140, 248, 0.9);
+        }
+
+        .brand-icon .ico {
+            width: 26px;
+            height: 26px;
+            stroke-width: 2.1;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.55rem, 4vw, 2.4rem);
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            background: linear-gradient(95deg, #99f6e4 0%, #a5b4fc 55%, #e9d5ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .tagline {
+            margin: 10px auto 0;
+            max-width: 620px;
+            color: var(--muted);
+            font-size: 14.5px;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(103, 232, 249, 0.22);
+            background: rgba(103, 232, 249, 0.07);
+            color: #bfefff;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        /* ---------- Layout ---------- */
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .side {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.028));
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(18px);
+            animation: fadeUp 0.55s ease both;
+        }
+
+        .side .card:nth-child(2) {
+            animation-delay: 0.08s;
+        }
+
+        .side .card:nth-child(3) {
+            animation-delay: 0.14s;
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .head-hint {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .head-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* ---------- Segmented action switch ---------- */
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+            margin-top: 18px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+        }
+
+        .seg-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+        }
+
+        .seg-btn:hover:not(.active) {
+            color: #dbe7ff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .seg-btn.active {
+            color: #04101f;
+            background: linear-gradient(135deg, #67e8f9, #818cf8);
+            font-weight: 800;
+            box-shadow: 0 10px 26px -12px rgba(56, 189, 248, 0.9);
+        }
+
+        .seg-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* ---------- Fields ---------- */
+        .field {
+            margin-top: 16px;
+        }
+
+        .field > label,
+        .label-row label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #b9c4dc;
+        }
+
+        .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .label-row label {
+            margin-bottom: 0;
+        }
+
+        .label-note {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: grid;
+            place-items: center;
+            color: #67748d;
+            pointer-events: none;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            padding: 12px 46px 12px 42px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(4, 10, 22, 0.6);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-wrap input::placeholder {
+            color: #5f6c86;
+        }
+
+        .input-wrap input:focus {
+            border-color: rgba(34, 211, 238, 0.7);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+        }
+
+        .input-wrap input:disabled {
+            opacity: 0.6;
+        }
+
+        .icon-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text);
+        }
+
+        /* ---------- Password strength ---------- */
+        .strength {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .strength-bar {
+            flex: 1;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            display: block;
+            width: 0;
+            height: 100%;
+            border-radius: 999px;
+            background: var(--danger);
+            transition: width 0.25s ease, background 0.25s ease;
+        }
+
+        #strength-text {
+            min-width: 72px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /* ---------- Drop area ---------- */
+        .drop-area {
+            margin-top: 8px;
+            padding: 26px 16px;
+            text-align: center;
+            border: 1.5px dashed rgba(255, 255, 255, 0.17);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .drop-area:hover,
+        .drop-area.dragover {
+            border-color: rgba(34, 211, 238, 0.65);
+            background: rgba(34, 211, 238, 0.06);
+        }
+
+        .drop-area.dragover {
+            transform: scale(1.005);
+        }
+
+        .drop-area.busy {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .drop-icon {
+            width: 46px;
+            height: 46px;
+            margin: 0 auto;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            color: #7dd3fc;
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+        }
+
+        .drop-icon .ico {
+            width: 22px;
+            height: 22px;
+        }
+
+        .drop-title {
+            margin: 10px 0 4px;
+            font-size: 14.5px;
+            font-weight: 600;
+        }
+
+        .drop-sub {
+            margin: 0;
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        .link-btn {
+            color: var(--accent);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .link-btn:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .file-summary {
+            margin: 10px 0 0;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.035);
+            font-size: 13px;
+        }
+
+        .file-item .file-ico {
+            display: grid;
+            place-items: center;
+            color: #8fd8ff;
+        }
+
+        .file-item .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-item .file-name {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 600;
+            color: #eaf1ff;
+        }
+
+        .file-item .file-meta {
+            display: block;
+            margin-top: 1px;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .file-remove {
+            flex-shrink: 0;
+            padding: 4px 9px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #94a3b8;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .file-remove:hover {
+            background: rgba(251, 113, 133, 0.1);
+            border-color: rgba(251, 113, 133, 0.3);
+            color: #fecdd3;
+        }
+
+        /* ---------- Advanced ---------- */
+        .advanced {
+            margin-top: 18px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0 14px;
+        }
+
+        .advanced summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #cbd5e1;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .advanced summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .advanced summary::after {
+            content: "+";
+            width: 22px;
+            height: 22px;
+            display: grid;
+            place-items: center;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1;
+        }
+
+        .advanced[open] summary::after {
+            content: "–";
+        }
+
+        .advanced-body {
+            padding: 2px 0 16px;
+        }
+
+        select {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #0c1428;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        select:focus {
+            border-color: rgba(34, 211, 238, 0.7);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+        }
+
+        .field-help {
+            margin: 8px 0 0;
+            font-size: 12px;
+            line-height: 1.65;
+            color: var(--muted);
+        }
+
+        .check-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .check-row:hover {
+            border-color: rgba(103, 232, 249, 0.3);
+            background: rgba(255, 255, 255, 0.045);
+        }
+
+        .check-row.disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .check-row input {
+            width: 16px;
+            height: 16px;
+            margin: 2px 0 0;
+            flex-shrink: 0;
+            accent-color: #22d3ee;
+            cursor: inherit;
+        }
+
+        .check-title {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #dbe6ff;
+        }
+
+        .check-desc {
+            display: block;
+            margin-top: 3px;
+            font-size: 11.5px;
+            line-height: 1.55;
+            color: var(--muted);
+        }
+
+        .format-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .format-grid > div {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .format-grid span {
+            display: block;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .format-grid strong {
+            display: block;
+            margin-top: 2px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #dbe4f7;
+        }
+
+        /* ---------- Progress ---------- */
+        .progress {
+            margin-top: 18px;
+            padding: 13px 14px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12.5px;
+        }
+
+        #progress-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #cbd5e1;
+        }
+
+        #progress-percentage {
+            flex-shrink: 0;
+            font-weight: 700;
+            color: #a5f3fc;
+        }
+
+        .progress-track {
+            height: 8px;
+            margin-top: 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #22d3ee, #818cf8, #c084fc);
+            background-size: 200% 100%;
+            animation: shimmer 1.6s linear infinite;
+            transition: width 0.2s ease;
+        }
+
+        /* ---------- Alert / buttons ---------- */
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(251, 113, 133, 0.35);
+            background: rgba(251, 113, 133, 0.1);
+            color: #fecdd3;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .alert .ico {
+            margin-top: 2px;
+            color: var(--danger);
+            width: 16px;
+            height: 16px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 14px 18px;
+            border: 0;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, #67e8f9 0%, #818cf8 55%, #c084fc 100%);
+            color: #04101f;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            cursor: pointer;
+            box-shadow: 0 18px 42px -18px rgba(129, 140, 248, 0.9);
+            transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+            box-shadow: 0 22px 48px -18px rgba(129, 140, 248, 1);
+        }
+
+        .submit-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+            transform: none;
+        }
+
+        .submit-btn .ico {
+            width: 20px;
+            height: 20px;
+        }
+
+        .ghost-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: #b8c4dc;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+        }
+
+        .ghost-btn .ico {
+            width: 14px;
+            height: 14px;
+        }
+
+        .ghost-btn:hover:not(:disabled) {
+            border-color: rgba(103, 232, 249, 0.5);
+            color: #e6fbff;
+            background: rgba(103, 232, 249, 0.07);
+        }
+
+        .ghost-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.38;
+        }
+
+        /* ---------- Results ---------- */
+        .empty-state {
+            padding: 30px 10px 22px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            color: #7f8da7;
+        }
+
+        .empty-icon .ico {
+            width: 22px;
+            height: 22px;
+        }
+
+        .empty-state h3 {
+            margin: 12px 0 5px;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #c5d0e6;
+        }
+
+        .empty-state p {
+            margin: 0 auto;
+            max-width: 290px;
+            font-size: 12.5px;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .result-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 16px;
+        }
+
+        .result-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.035);
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .result-item:hover {
+            border-color: rgba(103, 232, 249, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .result-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .result-icon.enc {
+            color: #7dd3fc;
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+        }
+
+        .result-icon.dec {
+            color: #a7f3d0;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        .result-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .result-name {
+            margin: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #eef3ff;
+        }
+
+        .result-meta {
+            margin: 2px 0 0;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .download-btn {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 11px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #67e8f9, #818cf8);
+            color: #04101f;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .download-btn:hover {
+            text-decoration: none;
+            filter: brightness(1.08);
+        }
+
+        .download-btn .ico {
+            width: 14px;
+            height: 14px;
+        }
+
+        .saved-badge {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 11px;
+            border-radius: 9px;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            color: #a7f3d0;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* ---------- Info cards ---------- */
+        .info-card p,
+        .tips-card p {
+            margin: 0 0 10px;
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .info-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-list li {
+            position: relative;
+            padding-left: 18px;
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: #c3cee4;
+        }
+
+        .info-list li::before {
+            content: "";
+            position: absolute;
+            left: 2px;
+            top: 0.58em;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #67e8f9, #a78bfa);
+        }
+
+        .tips-card p {
+            margin-bottom: 7px;
+        }
+
+        .tips-card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .text-danger {
+            color: #fda4af !important;
+        }
+
+        footer {
+            margin-top: 34px;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.9;
+            color: #6b7891;
+        }
+
+        /* ---------- Toast ---------- */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            z-index: 50;
+            max-width: calc(100vw - 32px);
+            padding: 11px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(13, 21, 40, 0.96);
+            color: #e2e8f0;
+            font-size: 13.5px;
+            box-shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.9);
+            transform: translate(-50%, 18px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .toast.success {
+            border-color: rgba(52, 211, 153, 0.45);
+        }
+
+        .toast.error {
+            border-color: rgba(251, 113, 133, 0.5);
+        }
+
+        .toast.info {
+            border-color: rgba(103, 232, 249, 0.4);
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shimmer {
+            to {
+                background-position: -200% 0;
+            }
+        }
+
+        @media (max-width: 920px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                text-align: left;
+            }
+
+            .brand {
+                display: flex;
+            }
+
+            .badges {
+                justify-content: flex-start;
+            }
+
+            .tagline {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .wrap {
+                padding: 24px 14px 40px;
+            }
+
+            .card {
+                padding: 18px;
+                border-radius: 18px;
+            }
+
+            .format-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .seg-btn {
+                font-size: 13px;
+                padding: 9px 8px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="wrap">
+        <header class="hero">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3 4.5 6v5.2c0 4.6 3.1 8.2 7.5 9.8 4.4-1.6 7.5-5.2 7.5-9.8V6L12 3Z" />
+                        <path d="m8.8 12 2.2 2.2 4.2-4.4" />
+                    </svg>
+                </div>
+                <div>
+                    <h1>灵梦岛文件八方鬼縛陣X</h1>
+                    <p class="tagline">纯浏览器本地加密 · LMDX v2 文件格式 · 文件永远不会离开你的设备</p>
+                </div>
+            </div>
+            <div class="badges">
+                <span class="badge">AES-256-GCM</span>
+                <span class="badge">PBKDF2-HMAC-SHA256</span>
+                <span class="badge">参数写入文件头</span>
+                <span class="badge">分块处理大文件</span>
+                <span class="badge">兼容旧版 .lmdx</span>
+            </div>
+        </header>
+
+        <div class="layout">
+            <!-- 左侧：操作面板 -->
+            <section class="card">
+                <div class="card-head">
+                    <h2>文件操作</h2>
+                    <span class="head-hint">所有计算都在本地完成</span>
+                </div>
+
+                <form id="fileForm">
+                    <div class="segmented" role="tablist" aria-label="操作类型">
+                        <button type="button" class="seg-btn active" id="tab-encrypt" data-action="encrypt" role="tab" aria-selected="true">
+                            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="11" width="16" height="10" rx="2" />
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                            </svg>
+                            加密文件
+                        </button>
+                        <button type="button" class="seg-btn" id="tab-decrypt" data-action="decrypt" role="tab" aria-selected="false">
+                            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="11" width="16" height="10" rx="2" />
+                                <path d="M8 11V7a4 4 0 0 1 7.5-2" />
+                            </svg>
+                            解密文件
+                        </button>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">密码</label>
+                        <div class="input-wrap">
+                            <span class="input-icon">
+                                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                                </svg>
+                            </span>
+                            <input type="password" id="password" autocomplete="new-password" placeholder="输入用于加密的密码" spellcheck="false" autocapitalize="off">
+                            <button type="button" id="togglePassword" class="icon-btn" aria-label="显示密码"></button>
+                        </div>
+                        <div id="strength" class="strength hidden">
+                            <div class="strength-bar"><span id="strength-fill" class="strength-fill"></span></div>
+                            <span id="strength-text">密码强度：—</span>
+                        </div>
+                    </div>
+
+                    <div class="field" id="confirm-field">
+                        <label for="password2">确认密码</label>
+                        <div class="input-wrap">
+                            <span class="input-icon">
+                                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                                </svg>
+                            </span>
+                            <input type="password" id="password2" autocomplete="new-password" placeholder="再输入一次密码，避免手滑" spellcheck="false" autocapitalize="off">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <div class="label-row">
+                            <label>选择文件</label>
+                            <span class="label-note" id="action-note">加密后统一改为 .lmdx 后缀</span>
+                        </div>
+                        <div id="drop-area" class="drop-area" tabindex="0" role="button" aria-label="选择或拖放文件">
+                            <input id="file-upload" class="sr-only" type="file" multiple>
+                            <div class="drop-icon">
+                                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 16V4" />
+                                    <path d="m7 9 5-5 5 5" />
+                                    <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+                                </svg>
+                            </div>
+                            <p class="drop-title">拖放文件到这里</p>
+                            <p class="drop-sub">或者 <label for="file-upload" class="link-btn">点击选择文件</label>（支持多选，分块读取）</p>
+                        </div>
+                        <p id="file-summary" class="file-summary hidden"></p>
+                        <div id="file-list" class="file-list hidden"></div>
+                    </div>
+
+                    <details class="advanced">
+                        <summary>高级选项与格式说明</summary>
+                        <div class="advanced-body">
+                            <label class="check-row" for="stream-mode">
+                                <input type="checkbox" id="stream-mode">
+                                <span>
+                                    <span class="check-title">大文件流式输出（直接写入文件夹）</span>
+                                    <span class="check-desc">处理前选择输出文件夹，边处理边写入磁盘，内存占用低，适合 GB 级大文件；需要 Chrome / Edge 等支持文件系统访问的浏览器。未勾选时结果仍在右侧列表下载。</span>
+                                </span>
+                            </label>
+
+                            <div class="field" id="iterations-field">
+                                <label for="iterations">密钥派生迭代次数（PBKDF2-HMAC-SHA256）</label>
+                                <select id="iterations">
+                                    <option value="100000">快速 · 100,000 次</option>
+                                    <option value="310000" selected>标准 · 310,000 次（推荐）</option>
+                                    <option value="600000">加强 · 600,000 次</option>
+                                </select>
+                                <p class="field-help">
+                                    迭代次数、随机盐、IV、分块大小、原始文件名与原始大小都会写入加密文件头，解密时自动读取，无需手动记忆。
+                                    迭代次数越高越难被暴力破解，但加解密也会相应变慢。
+                                </p>
+                            </div>
+                            <div class="format-grid">
+                                <div>
+                                    <span>文件分块</span>
+                                    <strong>1 MiB / 块</strong>
+                                </div>
+                                <div>
+                                    <span>加密算法</span>
+                                    <strong>AES-256-GCM</strong>
+                                </div>
+                                <div>
+                                    <span>完整性校验</span>
+                                    <strong>逐块认证 + 文件头认证</strong>
+                                </div>
+                                <div>
+                                    <span>原始文件名</span>
+                                    <strong>写入文件头并恢复</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <div id="progress-container" class="progress hidden" aria-live="polite">
+                        <div class="progress-row">
+                            <span id="progress-text">准备中…</span>
+                            <span id="progress-percentage">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="progress-bar" class="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <div id="error-message" class="alert hidden" role="alert">
+                        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 8v5" />
+                            <path d="M12 16h.01" />
+                        </svg>
+                        <span id="error-text"></span>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="submit-btn">
+                        <span id="btn-icon" style="display:inline-flex"></span>
+                        <span id="btn-text">开始加密</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- 右侧：结果与说明 -->
+            <aside class="side">
+                <section class="card">
+                    <div class="card-head">
+                        <h2>处理结果</h2>
+                        <div class="head-actions">
+                            <button type="button" id="downloadAll" class="ghost-btn" disabled>
+                                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 3v12" />
+                                    <path d="m7 10 5 5 5-5" />
+                                    <path d="M4 21h16" />
+                                </svg>
+                                打包下载
+                            </button>
+                            <button type="button" id="clearResults" class="ghost-btn" disabled>
+                                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 7h16" />
+                                    <path d="M9 7V5h6v2" />
+                                    <path d="M6 7l1 13h10l1-13" />
+                                </svg>
+                                清空
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="empty-state" class="empty-state">
+                        <div class="empty-icon">
+                            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <path d="M14 2v6h6" />
+                            </svg>
+                        </div>
+                        <h3>暂无处理的文件</h3>
+                        <p>选择文件并完成加密或解密后，结果会显示在这里，可单独下载或一键打包下载。</p>
+                    </div>
+
+                    <div id="result-list" class="result-list hidden"></div>
+                </section>
+
+                <section class="card info-card">
+                    <h2>LMDX v2 文件格式</h2>
+                    <p>不再只是改个后缀，而是一个带认证的加密容器：</p>
+                    <ul class="info-list">
+                        <li>魔数、版本号、KDF 与加密算法标识，打开文件即可识别格式</li>
+                        <li>PBKDF2 迭代次数、16 字节随机盐、12 字节随机 IV 全部写入文件头</li>
+                        <li>AES-256-GCM 分块加密，文件头与块序号作为附加认证数据</li>
+                        <li>记录原始文件名与原始大小；加密后统一改为 .lmdx 后缀，解密后连后缀一起恢复，无需手动改名</li>
+                        <li>逐块校验完整性，密码错误、文件被改动或截断都会明确报错</li>
+                        <li>自动识别并解密旧版 .lmdx 文件</li>
+                    </ul>
+                </section>
+
+                <section class="card tips-card">
+                    <h2>安全提示</h2>
+                    <p>请务必记住密码。本页面不会保存密码，也不会上传任何文件，忘记密码后没有找回途径。</p>
+                    <p>所有加解密均在浏览器本地完成，但请确保页面文件本身来源可信。</p>
+                    <p>建议使用 12 位以上、包含大小写字母、数字和符号的密码。</p>
+                    <p class="text-danger">大文件会占用相应内存与时间；可在高级选项中开启“大文件流式输出”，直接写入文件夹以降低内存占用。普通下载模式仍受浏览器内存上限影响。</p>
+                </section>
+            </aside>
+        </div>
+
+        <footer>
+            <p>© 2025 灵梦岛文件八方鬼縛陣X · 本地加密工具 · LMDX v2</p>
+            <p>开放源代码：<a href="https://github.com/fghdz/WebFileEncryption" target="_blank" rel="noopener noreferrer">github.com/fghdz/WebFileEncryption</a></p>
+        </footer>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="lmdx.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            const LMDX = window.LMDX;
+            if (!LMDX) {
+                const errorBox = document.getElementById('error-message');
+                const errorText = document.getElementById('error-text');
+                errorText.textContent = '加密核心 lmdx.js 加载失败，请确认它与 index.html 位于同一目录。';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            const ICON = {
+                lock: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+                unlock: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
+                file: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+                download: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>',
+                eye: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+                eyeOff: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.1 4"/><path d="M6.2 6.9A16.6 16.6 0 0 0 2 12s3.5 7 10 7c1.7 0 3.2-.5 4.5-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+            };
+
+            const els = {
+                form: document.getElementById('fileForm'),
+                tabEncrypt: document.getElementById('tab-encrypt'),
+                tabDecrypt: document.getElementById('tab-decrypt'),
+                password: document.getElementById('password'),
+                password2: document.getElementById('password2'),
+                confirmField: document.getElementById('confirm-field'),
+                togglePassword: document.getElementById('togglePassword'),
+                strength: document.getElementById('strength'),
+                strengthFill: document.getElementById('strength-fill'),
+                strengthText: document.getElementById('strength-text'),
+                dropArea: document.getElementById('drop-area'),
+                fileInput: document.getElementById('file-upload'),
+                fileList: document.getElementById('file-list'),
+                fileSummary: document.getElementById('file-summary'),
+                actionNote: document.getElementById('action-note'),
+                iterations: document.getElementById('iterations'),
+                iterationsField: document.getElementById('iterations-field'),
+                streamMode: document.getElementById('stream-mode'),
+                progressContainer: document.getElementById('progress-container'),
+                progressText: document.getElementById('progress-text'),
+                progressBar: document.getElementById('progress-bar'),
+                progressPercentage: document.getElementById('progress-percentage'),
+                errorBox: document.getElementById('error-message'),
+                errorText: document.getElementById('error-text'),
+                submitBtn: document.getElementById('submitBtn'),
+                btnIcon: document.getElementById('btn-icon'),
+                btnText: document.getElementById('btn-text'),
+                resultList: document.getElementById('result-list'),
+                emptyState: document.getElementById('empty-state'),
+                downloadAll: document.getElementById('downloadAll'),
+                clearResults: document.getElementById('clearResults'),
+                toast: document.getElementById('toast')
+            };
+
+            let action = 'encrypt';
+            let busy = false;
+            let zipBusy = false;
+            let nextId = 1;
+            let entries = [];   // { id, file, info, inspecting }
+            let results = [];   // { name, size, blob, url, action, legacy }
+            let toastTimer = null;
+
+            /* ---------- 小工具 ---------- */
+            function formatBytes(bytes) {
+                if (!Number.isFinite(bytes) || bytes < 0) return '—';
+                if (bytes < 1024) return bytes + ' B';
+                const units = ['KB', 'MB', 'GB', 'TB'];
+                let value = bytes / 1024;
+                let unitIndex = 0;
+                while (value >= 1024 && unitIndex < units.length - 1) {
+                    value /= 1024;
+                    unitIndex++;
+                }
+                return value.toFixed(value >= 100 ? 0 : 2) + ' ' + units[unitIndex];
+            }
+
+            function isEncryptedName(name) {
+                return name.toLowerCase().endsWith(LMDX.ENCRYPTED_EXTENSION);
+            }
+
+            function actionLabel() {
+                return action === 'encrypt' ? '开始加密' : '开始解密';
+            }
+
+            function showToast(message, type) {
+                els.toast.textContent = message;
+                els.toast.className = 'toast show' + (type ? ' ' + type : '');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    els.toast.classList.remove('show');
+                }, 3600);
+            }
+
+            function showError(message) {
+                els.errorText.textContent = message;
+                els.errorBox.classList.remove('hidden');
+            }
+
+            function hideError() {
+                els.errorBox.classList.add('hidden');
+            }
+
+            /* ---------- 模式切换 ---------- */
+            function clearFileSelection() {
+                entries = [];
+                els.fileInput.value = '';
+                hideError();
+                renderFileList();
+            }
+
+            function setAction(next, force, keepFiles) {
+                if (!force && (busy || next === action)) return;
+                if (!force && next !== action && !keepFiles) {
+                    const hadFiles = entries.length > 0;
+                    clearFileSelection();
+                    if (hadFiles) showToast('已切换处理模式，已清空已选文件', 'info');
+                }
+                action = next;
+                const isEncrypt = action === 'encrypt';
+
+                els.tabEncrypt.classList.toggle('active', isEncrypt);
+                els.tabDecrypt.classList.toggle('active', !isEncrypt);
+                els.tabEncrypt.setAttribute('aria-selected', String(isEncrypt));
+                els.tabDecrypt.setAttribute('aria-selected', String(!isEncrypt));
+
+                els.confirmField.classList.toggle('hidden', !isEncrypt);
+                els.iterationsField.classList.toggle('hidden', !isEncrypt);
+                if (!isEncrypt) {
+                    els.password2.value = '';
+                }
+                if (!force) {
+                    els.password.type = 'password';
+                    els.togglePassword.innerHTML = ICON.eye;
+                    els.togglePassword.setAttribute('aria-label', '显示密码');
+                }
+
+                els.actionNote.textContent = isEncrypt
+                    ? '加密后统一改为 .lmdx 后缀'
+                    : '自动识别 LMDX v2 与旧版 .lmdx';
+                els.password.placeholder = isEncrypt ? '输入用于加密的密码' : '输入用于解密的密码';
+                els.password.autocomplete = isEncrypt ? 'new-password' : 'current-password';
+
+                if (!busy) {
+                    els.btnIcon.innerHTML = isEncrypt ? ICON.lock : ICON.unlock;
+                    els.btnText.textContent = actionLabel();
+                }
+
+                updateStrength();
+            }
+
+            /* ---------- 密码强度 ---------- */
+            function passwordStrength(password) {
+                if (!password) return 0;
+                let score = 0;
+                if (password.length >= 8) score++;
+                if (password.length >= 12) score++;
+                if (password.length >= 16) score++;
+                if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+                if (/\d/.test(password)) score++;
+                if (/[^A-Za-z0-9]/.test(password)) score++;
+                if (score <= 1) return 1;
+                if (score <= 3) return 2;
+                if (score <= 5) return 3;
+                return 4;
+            }
+
+            const STRENGTH_META = {
+                1: { label: '弱', color: '#fb7185', width: 25 },
+                2: { label: '一般', color: '#fbbf24', width: 50 },
+                3: { label: '良好', color: '#34d399', width: 75 },
+                4: { label: '强', color: '#22d3ee', width: 100 }
+            };
+
+            function updateStrength() {
+                const password = els.password.value;
+                if (action !== 'encrypt' || !password) {
+                    els.strength.classList.add('hidden');
+                    return;
+                }
+                const level = passwordStrength(password);
+                const meta = STRENGTH_META[level];
+                els.strength.classList.remove('hidden');
+                els.strengthFill.style.width = meta.width + '%';
+                els.strengthFill.style.background = meta.color;
+                els.strengthText.textContent = '密码强度：' + meta.label;
+            }
+
+            /* ---------- 文件列表 ---------- */
+            function inspectEntry(entry) {
+                LMDX.inspectFile(entry.file).then(function (info) {
+                    entry.info = info;
+                    entry.inspecting = false;
+                    renderFileList();
+                }).catch(function (err) {
+                    entry.info = { format: 'unknown', error: (err && err.message) || '未知错误' };
+                    entry.inspecting = false;
+                    renderFileList();
+                });
+            }
+
+            function describeInfo(info) {
+                if (!info) return '';
+                if (info.format === 'lmdx-v2') {
+                    return 'LMDX v2 · ' + info.iterations.toLocaleString('zh-CN') + ' 次迭代 · 分块 ' + formatBytes(info.chunkSize);
+                }
+                if (info.format === 'legacy') {
+                    return '旧版格式 · 114,514 次迭代';
+                }
+                if (info.error) {
+                    return '文件头异常：' + info.error;
+                }
+                return '未知格式';
+            }
+
+            function addFiles(fileList) {
+                if (busy) return;
+                const files = Array.from(fileList || []).filter(function (file) {
+                    return file && typeof file.size === 'number';
+                });
+                if (files.length === 0) return;
+
+                files.forEach(function (file) {
+                    const entry = { id: nextId++, file: file, info: null, inspecting: false };
+                    entries.push(entry);
+                    if (isEncryptedName(file.name)) {
+                        entry.inspecting = true;
+                        inspectEntry(entry);
+                    }
+                });
+
+                if (action === 'encrypt' && entries.length > 0 && entries.every(function (entry) {
+                    return isEncryptedName(entry.file.name);
+                })) {
+                    setAction('decrypt', false, true);
+                    showToast('检测到 .lmdx 文件，已自动切换到解密模式', 'info');
+                }
+
+                renderFileList();
+                hideError();
+            }
+
+            function removeEntry(id) {
+                if (busy) return;
+                entries = entries.filter(function (entry) { return entry.id !== id; });
+                renderFileList();
+            }
+
+            function renderFileList() {
+                els.fileList.innerHTML = '';
+                if (entries.length === 0) {
+                    els.fileList.classList.add('hidden');
+                    els.fileSummary.classList.add('hidden');
+                    return;
+                }
+
+                els.fileList.classList.remove('hidden');
+                els.fileSummary.classList.remove('hidden');
+
+                const totalSize = entries.reduce(function (sum, entry) { return sum + entry.file.size; }, 0);
+                els.fileSummary.textContent = '已选择 ' + entries.length + ' 个文件，共 ' + formatBytes(totalSize);
+                if (totalSize >= 512 * 1024 * 1024 && typeof window.showDirectoryPicker === 'function' && !els.streamMode.checked) {
+                    els.fileSummary.textContent += ' · 文件较大，建议在“高级选项”中勾选“大文件流式输出”';
+                }
+
+                entries.forEach(function (entry) {
+                    const row = document.createElement('div');
+                    row.className = 'file-item';
+
+                    const icon = document.createElement('span');
+                    icon.className = 'file-ico';
+                    icon.innerHTML = ICON.file;
+
+                    const info = document.createElement('div');
+                    info.className = 'file-info';
+
+                    const name = document.createElement('span');
+                    name.className = 'file-name';
+                    name.textContent = entry.file.name;
+                    name.title = entry.file.name;
+
+                    const meta = document.createElement('span');
+                    meta.className = 'file-meta';
+                    let metaText = formatBytes(entry.file.size);
+                    if (entry.info) {
+                        metaText += ' · ' + describeInfo(entry.info);
+                    } else if (entry.inspecting) {
+                        metaText += ' · 正在读取文件头…';
+                    }
+                    meta.textContent = metaText;
+
+                    info.appendChild(name);
+                    info.appendChild(meta);
+
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'file-remove';
+                    remove.textContent = '移除';
+                    remove.addEventListener('click', function () { removeEntry(entry.id); });
+
+                    row.appendChild(icon);
+                    row.appendChild(info);
+                    row.appendChild(remove);
+                    els.fileList.appendChild(row);
+                });
+            }
+
+            /* ---------- 进度 ---------- */
+            let progressHideTimer = null;
+
+            function showProgress() {
+                clearTimeout(progressHideTimer);
+                els.progressBar.style.width = '0%';
+                els.progressText.textContent = '准备中…';
+                els.progressPercentage.textContent = '0%';
+                els.progressContainer.classList.remove('hidden');
+            }
+
+            function updateProgress(percentage, text) {
+                const safe = Math.max(0, Math.min(100, percentage));
+                els.progressBar.style.width = safe.toFixed(1) + '%';
+                els.progressPercentage.textContent = Math.round(safe) + '%';
+                if (text) els.progressText.textContent = text;
+            }
+
+            function hideProgress() {
+                els.progressContainer.classList.add('hidden');
+            }
+
+            /* ---------- 结果 ---------- */
+            function revokeResults() {
+                results.forEach(function (result) {
+                    if (result.url) URL.revokeObjectURL(result.url);
+                });
+            }
+
+            function replaceResults(newResults, mode) {
+                revokeResults();
+                results = newResults.map(function (result) {
+                    const hasBlob = !!result.blob;
+                    return {
+                        name: result.name,
+                        size: result.size,
+                        blob: result.blob || null,
+                        legacy: !!result.legacy,
+                        action: mode === 'encrypt' ? '加密' : '解密',
+                        saved: !hasBlob,
+                        url: hasBlob ? URL.createObjectURL(result.blob) : null
+                    };
+                });
+                renderResults();
+            }
+
+            function renderResults() {
+                els.resultList.innerHTML = '';
+                const hasResults = results.length > 0;
+                const allDownloadable = hasResults && results.every(function (result) {
+                    return !!result.blob && !!result.url;
+                });
+                els.emptyState.classList.toggle('hidden', hasResults);
+                els.resultList.classList.toggle('hidden', !hasResults);
+                els.downloadAll.disabled = !allDownloadable || zipBusy;
+                els.downloadAll.title = hasResults && !allDownloadable
+                    ? '流式保存的结果已写入本地文件夹，无需打包下载'
+                    : '';
+                els.clearResults.disabled = !hasResults;
+
+                results.forEach(function (result) {
+                    const item = document.createElement('div');
+                    item.className = 'result-item';
+
+                    const icon = document.createElement('span');
+                    icon.className = 'result-icon ' + (result.action === '加密' ? 'enc' : 'dec');
+                    icon.innerHTML = result.action === '加密' ? ICON.lock : ICON.unlock;
+
+                    const info = document.createElement('div');
+                    info.className = 'result-info';
+
+                    const name = document.createElement('p');
+                    name.className = 'result-name';
+                    name.textContent = result.name;
+                    name.title = result.name;
+
+                    const meta = document.createElement('p');
+                    meta.className = 'result-meta';
+                    meta.textContent = result.action + ' · ' + formatBytes(result.size)
+                        + (result.legacy ? ' · 旧版格式' : '')
+                        + (result.saved ? ' · 已保存到所选文件夹' : '');
+
+                    info.appendChild(name);
+                    info.appendChild(meta);
+
+                    item.appendChild(icon);
+                    item.appendChild(info);
+
+                    if (result.saved) {
+                        const badge = document.createElement('span');
+                        badge.className = 'saved-badge';
+                        badge.textContent = '已保存';
+                        item.appendChild(badge);
+                    } else {
+                        const link = document.createElement('a');
+                        link.className = 'download-btn';
+                        link.href = result.url;
+                        link.download = result.name;
+                        link.innerHTML = ICON.download + '<span>下载</span>';
+                        item.appendChild(link);
+                    }
+
+                    els.resultList.appendChild(item);
+                });
+            }
+
+            function clearResults() {
+                if (busy || zipBusy) return;
+                revokeResults();
+                results = [];
+                renderResults();
+                showToast('已清空处理结果', 'info');
+            }
+
+            async function downloadAll() {
+                if (results.length === 0) {
+                    showError('暂无可下载的处理结果');
+                    return;
+                }
+                if (results.some(function (result) { return !result.blob; })) {
+                    showError('流式保存的结果已写入本地文件夹，无需打包下载');
+                    return;
+                }
+                if (typeof JSZip === 'undefined') {
+                    showError('打包组件 JSZip 未加载，请确认 引用的文件/jszip.min.js 存在');
+                    return;
+                }
+                if (busy || zipBusy) return;
+
+                zipBusy = true;
+                els.downloadAll.disabled = true;
+                const originalLabel = els.downloadAll.innerHTML;
+                els.downloadAll.textContent = '打包中…';
+
+                try {
+                    const zip = new JSZip();
+                    const used = new Map();
+                    results.forEach(function (result) {
+                        let name = result.name;
+                        if (used.has(name)) {
+                            const count = used.get(name) + 1;
+                            used.set(name, count);
+                            const dot = name.lastIndexOf('.');
+                            name = dot > 0
+                                ? name.slice(0, dot) + '(' + count + ')' + name.slice(dot)
+                                : name + '(' + count + ')';
+                        } else {
+                            used.set(name, 0);
+                        }
+                        zip.file(name, result.blob);
+                    });
+
+                    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = '灵梦岛-' + (results[0].action || '处理') + '结果.zip';
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+                    showToast('打包完成，已开始下载', 'success');
+                } catch (err) {
+                    console.error('打包失败:', err);
+                    showError('打包失败：' + ((err && err.message) || '未知错误'));
+                } finally {
+                    zipBusy = false;
+                    els.downloadAll.innerHTML = originalLabel;
+                    renderResults();
+                }
+            }
+
+            /* ---------- 大文件流式输出 ---------- */
+            async function directoryHasFile(dirHandle, name) {
+                try {
+                    await dirHandle.getFileHandle(name, { create: false });
+                    return true;
+                } catch (err) {
+                    if (err && err.name === 'NotFoundError') return false;
+                    throw err;
+                }
+            }
+
+            function withNumberSuffix(name, number) {
+                const dot = name.lastIndexOf('.');
+                if (dot <= 0) return name + '(' + number + ')';
+                return name.slice(0, dot) + '(' + number + ')' + name.slice(dot);
+            }
+
+            async function createDirectorySink(dirHandle, suggestedName, usedNames) {
+                let finalName = suggestedName;
+                let number = 1;
+                while (usedNames.has(finalName) || await directoryHasFile(dirHandle, finalName)) {
+                    number++;
+                    finalName = withNumberSuffix(suggestedName, number);
+                }
+                usedNames.add(finalName);
+
+                const handle = await dirHandle.getFileHandle(finalName, { create: true });
+                const writable = await handle.createWritable();
+                return {
+                    name: finalName,
+                    write: async function (chunk) {
+                        await writable.write(chunk);
+                    },
+                    close: async function () {
+                        await writable.close();
+                    },
+                    abort: async function () {
+                        try { await writable.abort(); } catch (err) { /* 忽略清理错误 */ }
+                        try { await dirHandle.removeEntry(finalName); } catch (err) { /* 忽略清理错误 */ }
+                    }
+                };
+            }
+
+            /* ---------- 提交处理 ---------- */
+            function setBusy(value) {
+                busy = value;
+                els.submitBtn.disabled = value;
+                els.tabEncrypt.disabled = value;
+                els.tabDecrypt.disabled = value;
+                els.dropArea.classList.toggle('busy', value);
+                els.password.disabled = value;
+                els.password2.disabled = value;
+                els.btnText.textContent = value ? '处理中…' : actionLabel();
+                if (!value) {
+                    els.btnIcon.innerHTML = action === 'encrypt' ? ICON.lock : ICON.unlock;
+                }
+            }
+
+            async function handleSubmit(event) {
+                event.preventDefault();
+                if (busy) return;
+                hideError();
+
+                if (entries.length === 0) {
+                    showError('请先选择要处理的文件');
+                    return;
+                }
+                const password = els.password.value;
+                if (!password) {
+                    showError('请输入密码');
+                    els.password.focus();
+                    return;
+                }
+                if (action === 'encrypt' && els.password2.value !== password) {
+                    showError('两次输入的密码不一致');
+                    els.password2.focus();
+                    return;
+                }
+
+                let iterations;
+                if (action === 'encrypt') {
+                    iterations = parseInt(els.iterations.value, 10);
+                    if (!Number.isInteger(iterations)) {
+                        showError('迭代次数设置无效');
+                        return;
+                    }
+                }
+
+                // 大文件流式模式：先选择输出文件夹（保留用户手势，必须在耗时操作前调用）
+                let dirHandle = null;
+                if (els.streamMode.checked) {
+                    if (typeof window.showDirectoryPicker !== 'function') {
+                        showError('当前浏览器不支持直接写入文件夹，请取消勾选“大文件流式输出”，或改用 Chrome / Edge');
+                        return;
+                    }
+                    try {
+                        dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') {
+                            showToast('已取消选择输出文件夹', 'info');
+                            return;
+                        }
+                        showError('无法打开输出文件夹：' + ((err && err.message) || '未知错误'));
+                        return;
+                    }
+                }
+
+                const files = entries.map(function (entry) { return entry.file; });
+                const usedNames = new Set();
+                const newResults = [];
+                setBusy(true);
+                showProgress();
+                updateProgress(0, '准备中…');
+
+                try {
+                    for (let i = 0; i < files.length; i++) {
+                        const file = files[i];
+                        const onFileProgress = function (fraction) {
+                            const overall = ((i + fraction) / files.length) * 100;
+                            updateProgress(overall, (action === 'encrypt' ? '加密 ' : '解密 ') + file.name);
+                        };
+
+                        const streamOptions = {};
+                        if (dirHandle) {
+                            streamOptions.createSink = function (suggestedName) {
+                                return createDirectorySink(dirHandle, suggestedName, usedNames);
+                            };
+                        }
+
+                        let result;
+                        if (action === 'encrypt') {
+                            result = await LMDX.encryptFile(file, password, Object.assign({
+                                iterations: iterations,
+                                onProgress: onFileProgress
+                            }, streamOptions));
+                        } else {
+                            result = await LMDX.decryptFile(file, password, Object.assign({
+                                onProgress: onFileProgress
+                            }, streamOptions));
+                        }
+                        newResults.push(result);
+                        if (dirHandle) replaceResults(newResults, action);
+                    }
+
+                    updateProgress(100, '处理完成');
+                    replaceResults(newResults, action);
+                    if (dirHandle) {
+                        showToast('已保存 ' + newResults.length + ' 个文件到所选文件夹', 'success');
+                    } else {
+                        showToast((action === 'encrypt' ? '已加密 ' : '已解密 ') + newResults.length + ' 个文件', 'success');
+                    }
+                    progressHideTimer = setTimeout(function () {
+                        if (!busy) hideProgress();
+                    }, 1400);
+                } catch (err) {
+                    console.error('处理失败:', err);
+                    const message = (err && err.message) || '处理过程中发生未知错误';
+                    if (dirHandle && newResults.length > 0) {
+                        replaceResults(newResults, action);
+                        showError('处理中断：' + message + '。已完成的 ' + newResults.length + ' 个文件已保存。');
+                    } else {
+                        showError(message);
+                    }
+                    hideProgress();
+                } finally {
+                    setBusy(false);
+                }
+            }
+
+            /* ---------- 事件绑定 ---------- */
+            els.tabEncrypt.addEventListener('click', function () { setAction('encrypt'); });
+            els.tabDecrypt.addEventListener('click', function () { setAction('decrypt'); });
+
+            els.password.addEventListener('input', updateStrength);
+            els.streamMode.addEventListener('change', renderFileList);
+
+            els.togglePassword.addEventListener('click', function () {
+                const show = els.password.type === 'password';
+                els.password.type = show ? 'text' : 'password';
+                els.togglePassword.innerHTML = show ? ICON.eyeOff : ICON.eye;
+                els.togglePassword.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+            });
+
+            els.fileInput.addEventListener('change', function (event) {
+                addFiles(event.target.files);
+                event.target.value = '';
+            });
+
+            els.dropArea.addEventListener('click', function (event) {
+                if (busy) return;
+                if (event.target.closest('label, input, button')) return;
+                els.fileInput.click();
+            });
+
+            els.dropArea.addEventListener('keydown', function (event) {
+                if (busy) return;
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    els.fileInput.click();
+                }
+            });
+
+            ['dragenter', 'dragover'].forEach(function (eventName) {
+                els.dropArea.addEventListener(eventName, function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (!busy) els.dropArea.classList.add('dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(function (eventName) {
+                els.dropArea.addEventListener(eventName, function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    els.dropArea.classList.remove('dragover');
+                });
+            });
+
+            els.dropArea.addEventListener('drop', function (event) {
+                if (busy) return;
+                const dt = event.dataTransfer;
+                if (dt && dt.files && dt.files.length > 0) {
+                    addFiles(dt.files);
+                }
+            });
+
+            // 防止把文件拖到拖放区外面时浏览器直接打开该文件
+            window.addEventListener('dragover', function (event) { event.preventDefault(); });
+            window.addEventListener('drop', function (event) { event.preventDefault(); });
+
+            els.form.addEventListener('submit', handleSubmit);
+            els.clearResults.addEventListener('click', clearResults);
+            els.downloadAll.addEventListener('click', downloadAll);
+
+            /* ---------- 初始化 ---------- */
+            els.togglePassword.innerHTML = ICON.eye;
+            if (typeof window.showDirectoryPicker !== 'function') {
+                els.streamMode.disabled = true;
+                const row = els.streamMode.closest('.check-row');
+                if (row) {
+                    row.classList.add('disabled');
+                    row.title = '当前浏览器不支持文件系统访问 API，请使用 Chrome 或 Edge';
+                }
+            }
+            setAction('encrypt', true);
+            renderResults();
+            renderFileList();
+        })();
+    </script>
+</body>
+
+</html>
