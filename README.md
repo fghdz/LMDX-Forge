@@ -8,6 +8,9 @@ LMDX Forge 是一个同时提供 **浏览器网页版**、**Python 源码版** �
 
 ---
 
+网页端连接 ：https://fghdz.github.io/LMDX-Forge/
+
+
 ## 三个版本，通用格式
 
 | 版本 | 入口 | 说明 |
